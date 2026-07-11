@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codely — AI-Powered Code Editor</title>
+<link rel="stylesheet" href="styles/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <div class="activity-bar">
+      <button class="activity-btn active" data-panel="explorer" title="Explorer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v4H4z"/><path d="M4 15h16v4H4z"/></svg>
+      </button>
+      <button class="activity-btn" data-panel="search" title="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/></svg>
+      </button>
+      <button class="activity-btn" data-panel="source-control" title="Source Control">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="18" r="2"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><path d="M18 8v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8"/></svg>
+      </button>
+      <button class="activity-btn" data-panel="ai" title="AI">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/><path d="M12 4v16"/></svg>
+      </button>
+      <div class="activity-spacer"></div>
+      <button class="activity-btn" id="settings-btn" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8.6 4.6V4a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9H20a2 2 0 0 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15z"/></svg>
+      </button>
+    </div>
+
+    <aside class="sidebar-panels">
+      <section class="sidebar-panel active" id="panel-explorer">
+        <div class="panel-header">
+          <span>Explorer</span>
+          <div class="panel-actions">
+            <button class="panel-action" id="explorer-new-file" title="New File">+</button>
+            <button class="panel-action" id="explorer-new-folder" title="New Folder">📁</button>
+            <button class="panel-action" id="explorer-collapse" title="Collapse">⇄</button>
+            <button class="panel-action" id="explorer-open-workspace" title="Open Folder">📂</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="file-tree" id="file-tree"></div>
+        </div>
+      </section>
+
+      <section class="sidebar-panel" id="panel-search">
+        <div class="panel-header"><span>Search</span></div>
+        <div class="panel-body search-panel-body">
+          <div class="search-input-wrapper">
+            <input type="text" id="search-input" placeholder="Search files..." />
+          </div>
+          <div id="search-results" class="search-results"></div>
+          <div id="search-stats" class="search-stats">No search yet</div>
+        </div>
+      </section>
+
+      <section class="sidebar-panel" id="panel-source-control">
+        <div class="panel-header"><span>Source Control</span></div>
+        <div class="panel-body source-control-body">
+          <div class="sc-header">
+            <div class="sc-branch">Branch: <span>no branch</span></div>
+            <div class="sc-actions">
+              <input class="sc-commit-input" placeholder="Commit message" />
+              <button class="sc-commit-btn">Commit</button>
+               <a class="sc-graph-btn" href="/git">Graph View</a>
+              <button class="sc-link-repo-btn" id="sc-link-repo-btn">Link Repo</button>
+              <button class="sc-test-btn" id="sc-test-btn">Run Tests</button>
+              <button class="sc-github-login-btn" id="sc-github-login-btn">GitHub</button>
+            </div>
+          </div>
+          <div class="sc-github-info" id="sc-github-info">GitHub: not connected</div>
+          <div id="sc-files" class="sc-files"></div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="panel-resizer panel-resizer-activity" id="activity-resizer" role="separator" aria-orientation="vertical" tabindex="0"></div>
+    <div class="panel-resizer panel-resizer-sidebar" id="sidebar-resizer" role="separator" aria-orientation="vertical" tabindex="0"></div>
+
+    <main class="main-area">
+      <div class="editor-topbar">
+        <div class="tabs-bar" id="tabs-container"></div>
+        <div class="breadcrumb-bar" id="breadcrumb-bar"></div>
+      </div>
+      <div class="editor-body">
+        <div class="editor-wrapper">
+          <div id="editor-container"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="sidebar-right sidebar-panel" id="panel-ai">
+      <div class="ai-panel-header">
+        <div class="ai-panel-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1"/><path d="M8 7V6a4 4 0 0 1 4-4"/><path d="M8 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M12 14v2"/><path d="M9 11h.01"/><path d="M15 11h.01"/></svg>
+          <span>AI Engineer</span>
+        </div>
+        <div class="ai-panel-actions-right">
+          <div class="ai-mode-selector" id="ai-mode-selector">
+            <button class="ai-mode-btn active" id="ai-mode-chat">Chat</button>
+            <button class="ai-mode-btn" id="ai-mode-agent">Agent</button>
+          </div>
+          <button class="ai-continue-btn" id="ai-continue-btn" title="Ask AI to continue last response">Continue</button>
+          <div class="ai-panel-badge" id="ai-status-badge">Idle</div>
+        </div>
+      </div>
+
+      <div class="ai-agent-status" id="ai-agent-status">
+        <div class="ai-agent-indicator" id="ai-agent-indicator"></div>
+        <div class="ai-agent-text" id="ai-agent-text">Ready</div>
+      </div>
+
+      <div class="ai-conversation" id="ai-conversation">
+        <div class="ai-message system">
+          <div class="ai-msg-avatar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1"/><path d="M8 7V6a4 4 0 0 1 4-4"/><path d="M8 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M12 14v2"/><path d="M9 11h.01"/><path d="M15 11h.01"/></svg>
+          </div>
+          <div class="ai-msg-content">
+            <div class="ai-msg-header">
+              <span class="ai-msg-author">Codely AI</span>
+              <span class="ai-msg-time">just now</span>
+            </div>
+            <div class="ai-msg-text">Hello! I'm your AI engineering assistant. I can help you write, refactor, and understand code. What would you like me to work on?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-context-panel" id="ai-context-panel">
+        <div class="ai-context-header">
+          <span>Context & Progress</span>
+          <div class="ai-context-actions">
+            <button class="ai-context-toggle" id="ai-context-toggle" title="Collapse context panel">Collapse</button>
+            <button class="ai-context-clear" id="ai-clear-btn">Clear</button>
+          </div>
+        </div>
+        <div class="ai-context-body" id="ai-context-body">
+          <div class="ai-context-item">
+            <div class="ai-context-label">Current Objective</div>
+            <div class="ai-context-value" id="ai-objective">Waiting for instructions...</div>
+          </div>
+          <div class="ai-context-item">
+            <div class="ai-context-label">Repository Context</div>
+            <div class="ai-context-repo" id="ai-repo-context"></div>
+          </div>
+          <div class="ai-context-item">
+            <div class="ai-context-label">Modified Files</div>
+            <div class="ai-context-files" id="ai-modified-files"></div>
+          </div>
+          <div class="ai-context-item">
+            <div class="ai-context-label">Current Tool</div>
+            <div class="ai-context-tool" id="ai-current-tool"><span class="tool-name">—</span></div>
+          </div>
+          <div class="ai-context-item">
+            <div class="ai-context-label">Terminal Output</div>
+            <div class="ai-context-terminal" id="ai-terminal-output"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-input-area">
+        <div class="ai-input-wrapper">
+          <textarea class="ai-input" id="ai-chat-input" placeholder="Ask the AI to do something..." rows="2"></textarea>
+          <button class="ai-send" id="ai-chat-send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <div class="ai-input-hints"><span>/fix</span><span>/explain</span><span>/refactor</span><span>/test</span></div>
+      </div>
+    </aside>
+
+    <div class="panel-resizer panel-resizer-right" id="right-resizer" role="separator" aria-orientation="vertical" tabindex="0"></div>
+    <div class="panel-resizer panel-resizer-bottom" id="bottom-resizer" role="separator" aria-orientation="horizontal" tabindex="0"></div>
+
+    <div class="bottom-panel" id="bottom-panel">
+      <div class="bottom-tabs">
+        <button class="bottom-tab active" data-panel="terminal">TERMINAL</button>
+        <button class="bottom-tab" data-panel="problems">PROBLEMS</button>
+        <button class="bottom-tab" data-panel="output">OUTPUT</button>
+        <button class="bottom-tab" data-panel="git-changes">GIT CHANGES</button>
+        <div class="bottom-tabs-spacer"></div>
+        <button class="bottom-tab panel-toggle" id="panel-toggle" title="Toggle Panel">⇳</button>
+      </div>
+      <div class="bottom-content" id="bottom-content">
+        <div class="bottom-pane active" id="pane-terminal">
+          <div class="terminal-content" id="terminal-content"></div>
+          <div class="terminal-input-line"><span class="terminal-prompt">$</span><input type="text" class="terminal-input" id="terminal-input" placeholder="Type command..." autofocus></div>
+        </div>
+        <div class="bottom-pane" id="pane-problems"><div class="problems-list"></div></div>
+        <div class="bottom-pane" id="pane-output"><div class="output-content"></div></div>
+        <div class="bottom-pane" id="pane-git-changes"><div class="git-diff"></div></div>
+      </div>
+    </div>
+
+    <footer class="status-bar">
+      <div class="status-left">
+        <div class="status-item status-git"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="18" r="2"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><path d="M18 8v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8"/><path d="M12 16v-4"/></svg><span>main*</span></div>
+        <div class="status-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>TypeScript JSX</span></div>
+        <div class="status-item">UTF-8</div>
+        <div class="status-item">Spaces: 2</div>
+        <div class="status-item">LF</div>
+        <div class="status-item">Prettier</div>
+      </div>
+      <div class="status-right">
+        <div class="status-item" id="status-ai"><span class="status-ai-dot"></span><span>AI Ready</span></div>
+        <div class="status-item status-notification"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="status-item" id="status-position">Ln 1, Col 1</div>
+        <div class="status-item" id="status-indent">Spaces: 2</div>
+        <div class="status-item" id="status-encoding">UTF-8</div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="dialog-overlay" id="settings-dialog" style="display:none">
+    <div class="dialog">
+      <div class="dialog-header"><h2>AI Settings</h2><button class="dialog-close" id="dialog-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="dialog-body">
+        <div class="dialog-section"><label class="dialog-label">Hugging Face API Token</label><p class="dialog-hint">Optional. Get a free token at <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co/settings/tokens</a>. Without a token, only basic free models are available.</p><div class="dialog-input-group"><input type="password" class="dialog-input" id="hf-token-input" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"><button class="dialog-toggle-btn" id="hf-token-toggle" title="Show/Hide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="dialog-status" id="hf-token-status"></div></div>
+        <div class="dialog-section"><label class="dialog-label">GitHub Access Token</label><p class="dialog-hint">Optional. Use a personal access token with repo access to enable GitHub login and integration. Create one at <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a>.</p><div class="dialog-input-group"><input type="password" class="dialog-input" id="github-token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"><button class="dialog-toggle-btn" id="github-token-toggle" title="Show/Hide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="dialog-status" id="github-token-status"></div><div class="dialog-action-row"><button class="dialog-btn secondary" id="github-login-btn">Verify Login</button><button class="dialog-btn secondary" id="github-logout-btn">Logout</button></div></div>
+        <div class="dialog-section"><label class="dialog-label">AI Model</label><p class="dialog-hint">Select which model to use for AI responses.</p><select class="dialog-select" id="hf-model-select"><option value="auto">Auto (recommended)</option></select><div class="dialog-model-info" id="dialog-model-info"></div></div>
+        <div class="dialog-section"><label class="dialog-label">System Prompt</label><p class="dialog-hint">Instructions for the AI's behavior.</p><textarea class="dialog-textarea" id="hf-system-prompt" rows="3">You are Codely AI, a professional AI coding assistant integrated into a code editor. You help users write, debug, refactor, and understand code. Be concise, precise, and provide code examples when helpful. Use markdown formatting with code blocks for code.</textarea></div>
+        <div class="dialog-section"><label class="dialog-label">Server Status</label><div id="server-status" class="server-status offline"><span class="server-dot"></span><span>Checking server...</span></div></div>
+      </div>
+      <div class="dialog-footer"><button class="dialog-btn secondary" id="dialog-cancel">Cancel</button><button class="dialog-btn primary" id="dialog-save">Save Settings</button></div>
+    </div>
+  </div>
+
+  <!-- Prompt dialog used for creating/renaming files and folders -->
+  <div class="dialog-overlay" id="prompt-dialog" style="display:none">
+    <div class="dialog">
+      <div class="dialog-header"><h2 id="prompt-dialog-title">Input</h2><button class="dialog-close" id="prompt-dialog-close">✕</button></div>
+      <div class="dialog-body">
+        <label class="dialog-label" id="prompt-dialog-label">Value</label>
+        <p class="dialog-hint" id="prompt-dialog-hint">Enter a value.</p>
+        <input class="dialog-input" id="prompt-dialog-input" type="text" />
+      </div>
+      <div class="dialog-footer"><button class="dialog-btn secondary" id="prompt-dialog-cancel">Cancel</button><button class="dialog-btn primary" id="prompt-dialog-submit">Continue</button></div>
+    </div>
+  </div>
+
+  <input type="file" id="workspace-folder-input" webkitdirectory directory mozdirectory multiple style="position:absolute;left:-9999px;top:-9999px;opacity:0;pointer-events:none" />
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

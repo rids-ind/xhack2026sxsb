@@ -1,0 +1,18 @@
+to start the server:
+1. Open terminal 
+2. Type cd server
+3. Next type "node start"
+
+Steps to Activate the Ai:
+NOTE: 
+You will need your own hugging face api keys
+
+1. Go to huggingface.co
+2. Go to settings
+3. Select access tokens
+4. Select Add new token 
+5. Select Read 
+6. Type the token name
+7. Copy the access token 
+8. In the Ide click the settings icon
+9. Paste the access token

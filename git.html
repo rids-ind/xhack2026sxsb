@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Codely — Git Graph</title>
+  <link rel="stylesheet" href="/styles/main.css">
+  <style>
+    body { background: #07111f; color: #f4f7fb; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; padding: 28px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .title { font-size: 1.6rem; margin:0; }
+    .graph { margin-top:20px; display:flex; gap:18px; align-items:flex-start; }
+    .branch-col { background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.04); padding:12px; border-radius:10px; min-width:200px; }
+    .branch-name { font-weight:700; color: #60a5fa; margin-bottom:8px; }
+    .commit { display:flex; gap:8px; align-items:flex-start; margin-bottom:10px; }
+    .dot { width:12px; height:12px; border-radius:50%; background: #5eead4; margin-top:4px; flex:0 0 12px; }
+    .commit-msg { font-size:0.92rem; color:#cfe8f8; }
+    .commit-meta { display:block; font-size:0.78rem; color:#98b1c6; }
+    .back { color: #60a5fa; text-decoration:none; font-weight:600 }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">Repository Graph</h1>
+        <div style="color:#98b1c6;font-size:0.95rem">Visual branch and commit view</div>
+      </div>
+      <div>
+        <a class="back" href="/app">← Back to editor</a>
+      </div>
+    </div>
+
+    <div id="graph" class="graph">
+      <div style="color:var(--text-muted)">Loading...</div>
+    </div>
+  </div>
+  <script src="/js/git.js"></script>
+</body>
+</html>
